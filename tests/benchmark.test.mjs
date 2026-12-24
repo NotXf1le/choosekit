@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const input = join(root, "benchmarks", "data", "semif-authored144.jsonl");
+const packageVersion = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 const preload = pathToFileURL(join(root, "tests", "fixtures", "benchmark-fetch.mjs")).href;
 const temporaryDirectories = [];
 
@@ -97,6 +98,7 @@ test("llama.cpp benchmark creates its output directory before inference", () => 
   assert.equal(report.summary.errors, 1);
   assert.match(report.results[0].error, /Intentional benchmark test failure/);
   assert.equal(report.runtime.modelChecked, true);
+  assert.equal(report.runtime.packageVersion, packageVersion);
 });
 
 test("llama.cpp benchmark refuses a model the server does not serve", () => {
