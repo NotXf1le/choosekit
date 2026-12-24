@@ -48,7 +48,15 @@ const jevRows = [
 ];
 
 for (const script of ["run-semif.mjs", "run-semif-openrouter-jev.mjs"]) {
-  for (const args of [["--limit"], ["--limit", "1.5"], ["--limit", "2rows"], ["--limit", "0"]]) {
+  const invalidValue = /--limit must be a positive integer/;
+  for (const [args, message] of [
+    [["--limit"], invalidValue],
+    [["--limit", "1.5"], invalidValue],
+    [["--limit", "2rows"], invalidValue],
+    [["--limit", "0"], invalidValue],
+    [["--limit=2"], /--limit and its value separately/],
+    [["--limit", "2", "--limit", "3"], /--limit can only be specified once/],
+  ]) {
     test(`${script} rejects ${args.join(" ")} before writing a report`, () => {
       const output = temporaryPath("semif.json");
       const result = run(script, ["--input", input, "--output", output, ...args], {
@@ -56,7 +64,7 @@ for (const script of ["run-semif.mjs", "run-semif-openrouter-jev.mjs"]) {
       });
 
       assert.notEqual(result.status, 0);
-      assert.match(result.stderr, /--limit must be a positive integer/);
+      assert.match(result.stderr, message);
       assert.equal(existsSync(output), false);
     });
   }

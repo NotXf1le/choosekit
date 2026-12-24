@@ -168,7 +168,8 @@ a report from being labelled with a model the server did not expose. Use `--skip
 the check; the report then records `modelChecked: false` in its `runtime` block.
 
 Both SemIf runners process all 144 rows by default. Use `--limit 5` to run only the first five rows.
-The option requires a positive integer. A missing or invalid value stops the run before any requests.
+Pass `--limit` at most once, followed by a positive integer as a separate argument.
+Repeated flags, `--limit=5`, and missing or invalid values stop the run before any requests.
 
 Run the Jev comparison with an OpenRouter API key:
 
