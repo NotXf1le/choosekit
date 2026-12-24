@@ -167,6 +167,9 @@ Before running, the script requires the selected model ID to appear in `GET /v1/
 a report from being labelled with a model the server did not expose. Use `--skip-model-check` to bypass
 the check; the report then records `modelChecked: false` in its `runtime` block.
 
+Both SemIf runners process all 144 rows by default. Use `--limit 5` to run only the first five rows.
+The option requires a positive integer. A missing or invalid value stops the run before any requests.
+
 Run the Jev comparison with an OpenRouter API key:
 
 ```sh

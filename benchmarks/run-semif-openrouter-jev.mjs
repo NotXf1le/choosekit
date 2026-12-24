@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
+import { parseSemIfLimit } from "./semif-limit.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -132,13 +133,9 @@ function validateAnswer(answer, optionIds) {
 const input = option("--input", "benchmarks/data/semif-authored144.jsonl");
 const output = option("--output", "benchmarks/results/semif-jev-1.13.json");
 const model = option("--model", "typesafe/jev-1.13");
-const rawLimit = option("--limit", undefined);
-const limit = rawLimit === undefined ? undefined : Number.parseInt(rawLimit, 10);
+const limit = parseSemIfLimit(process.argv);
 
 if (existsSync(output)) throw new Error(`Refusing to overwrite existing output: ${output}`);
-if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1)) {
-  throw new TypeError("--limit must be a positive integer.");
-}
 
 const apiKey = loadApiKey();
 const source = readFileSync(input);

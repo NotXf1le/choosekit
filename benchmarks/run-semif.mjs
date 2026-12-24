@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fromLlamaCpp } from "../dist/esm/llama-cpp.js";
+import { parseSemIfLimit } from "./semif-limit.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -141,13 +142,9 @@ const baseURL = option("--base-url", process.env.LLAMA_CPP_BASE_URL
   ?? "http://127.0.0.1:11434/");
 const model = option("--model", process.env.LLAMA_CPP_MODEL ?? "qwen3.8-27b-text-64k");
 const skipModelCheck = process.argv.includes("--skip-model-check");
-const rawLimit = option("--limit", undefined);
-const limit = rawLimit === undefined ? undefined : Number.parseInt(rawLimit, 10);
+const limit = parseSemIfLimit(process.argv);
 
 if (existsSync(output)) throw new Error(`Refusing to overwrite existing output: ${output}`);
-if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1)) {
-  throw new TypeError("--limit must be a positive integer.");
-}
 
 const source = readFileSync(input);
 const allRows = source.toString("utf8").trim().split(/\r?\n/).map((line) => JSON.parse(line));

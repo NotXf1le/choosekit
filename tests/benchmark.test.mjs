@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -46,6 +46,36 @@ const jevRows = [
   { id: "one", optionIds: ["a", "b"], gold: "a", predicted: "a", probabilities: { a: 0.7, b: 0.3 } },
   { id: "two", optionIds: ["a", "b"], gold: "b", predicted: "b", probabilities: { a: 0.4, b: 0.6 } },
 ];
+
+for (const script of ["run-semif.mjs", "run-semif-openrouter-jev.mjs"]) {
+  for (const args of [["--limit"], ["--limit", "1.5"], ["--limit", "2rows"], ["--limit", "0"]]) {
+    test(`${script} rejects ${args.join(" ")} before writing a report`, () => {
+      const output = temporaryPath("semif.json");
+      const result = run(script, ["--input", input, "--output", output, ...args], {
+        OPENROUTER_API_KEY: "test-key-that-is-long-enough",
+      });
+
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /--limit must be a positive integer/);
+      assert.equal(existsSync(output), false);
+    });
+  }
+
+  for (const [args, expected] of [[["--limit", "2"], 2], [[], 144]]) {
+    test(`${script} attempts ${expected} rows with ${args.join(" ") || "no limit"}`, () => {
+      const output = temporaryPath("semif.json");
+      const result = run(script, ["--input", input, "--output", output, ...args], {
+        CHOOSEKIT_EXPECT_OUTPUT_PARENT: dirname(output),
+        OPENROUTER_API_KEY: "test-key-that-is-long-enough",
+      });
+
+      assert.equal(result.status, 0, result.stderr);
+      const report = JSON.parse(readFileSync(output, "utf8"));
+      assert.equal(report.summary.rowsAttempted, expected);
+      assert.equal(report.results.length, expected);
+    });
+  }
+}
 
 test("llama.cpp benchmark creates its output directory before inference", () => {
   const output = temporaryPath("qwen.json");
