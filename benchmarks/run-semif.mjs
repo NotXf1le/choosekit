@@ -132,6 +132,10 @@ async function checkModel(baseURL, model) {
   }
 }
 
+const packageVersion = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+).version;
+
 const input = option("--input", "benchmarks/data/semif-authored144.jsonl");
 const mode = option("--mode", "labels");
 if (mode !== "labels" && mode !== "minimal-prefix") {
@@ -223,7 +227,7 @@ for (let index = 0; index < rows.length; index++) {
       modelChecked: !skipModelCheck,
       mode,
       adapter: "choosekit/llama-cpp",
-      packageVersion: "0.6.0",
+      packageVersion,
     },
     interpretation: mode === "labels"
       ? "Package A/B/C label prompt and distinguishing-token likelihoods."
