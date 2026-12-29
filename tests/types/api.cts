@@ -1,4 +1,4 @@
-import { chooseMany, createChooser, ScoringError, type Scorer } from "choosekit";
+import { chooseMany, createChooser, ScoringError, type ChoiceKey, type Chooser, type Decision, type Scorer } from "choosekit";
 import { fromLlamaCpp } from "choosekit/llama-cpp";
 import { fromOllama } from "choosekit/ollama";
 import { fromOpenRouter } from "choosekit/openrouter";
@@ -25,3 +25,23 @@ void new ScoringError("legacy", { cause: new Error("cause") });
 new ScoringError("HTTP failed", { httpStatus: "401" });
 // @ts-expect-error HTTP metadata is read-only.
 httpError.httpStatus = 429;
+
+type Alternatives =
+  | { shared: string; first: string }
+  | { shared: string; second: string };
+async function checkUnion(chooser: Chooser, choices: Alternatives) {
+  const keyType: ChoiceKey<Alternatives> = "first";
+  const result = await chooser({ context: "", question: "Which?", choices });
+  const key: "shared" | "first" | "second" = result.choice;
+  const typed: Decision<"shared" | "first"> | Decision<"shared" | "second"> = result;
+  const many = await chooseMany(chooser, {
+    context: "", questions: { route: { question: "Which?", choices } },
+  });
+  const manyKey: "shared" | "first" | "second" = many.route.choice;
+  void keyType; void key; void typed; void manyKey;
+  // @ts-expect-error Non-shared keys may be absent from distribution.
+  result.distribution.first;
+  // @ts-expect-error Non-shared keys may be absent from chooseMany scores.
+  many.route.scores.second;
+}
+void checkUnion;

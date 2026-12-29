@@ -1,5 +1,5 @@
 import type {
-  ChoiceKey, Chooser, Choices, Decision, ImageInput,
+  Chooser, Choices, Decision, DecisionFor, ImageInput,
 } from "./types.js";
 import { isRecord } from "./validation.js";
 
@@ -14,9 +14,9 @@ type Request<Q extends Questions> = {
   readonly concurrency?: number;
 };
 
-type Results<Q extends Questions> = Readonly<{
-  [K in keyof Q]: Decision<ChoiceKey<Q[K]["choices"]>>;
-}>;
+type Results<Q extends Questions> = {
+  readonly [K in keyof Q]: DecisionFor<Q[K]["choices"]>;
+};
 
 export async function chooseMany<const Q extends Questions>(
   choose: Chooser, request: Request<Q>,
