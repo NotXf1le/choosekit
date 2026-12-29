@@ -1,5 +1,11 @@
 export type Choices = Readonly<Record<string, string>>;
-export type ChoiceKey<C extends Choices> = `${Extract<keyof C, string | number>}`;
+export type ChoiceKey<C extends Choices> = C extends unknown
+  ? `${Extract<keyof C, string | number>}`
+  : never;
+
+export type DecisionFor<C extends Choices> = C extends unknown
+  ? Decision<ChoiceKey<C>>
+  : never;
 
 export type ImageMediaType = "image/png" | "image/jpeg" | "image/webp";
 
@@ -57,7 +63,7 @@ export interface Scores {
 
 export type Scorer = (request: ScoreRequest) => Scores | PromiseLike<Scores>;
 export type Chooser = <const C extends Choices>(request: ChoiceRequest<C>) =>
-  Promise<Decision<ChoiceKey<C>>>;
+  Promise<DecisionFor<C>>;
 
 export interface PromptInput {
   readonly context: string;

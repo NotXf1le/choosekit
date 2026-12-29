@@ -1,5 +1,5 @@
 import type {
-  Choices, ChoiceKey, ChoiceRequest, Chooser, ChooserOptions, Decision, ImageInput, Scorer, Usage,
+  Choices, ChoiceRequest, Chooser, ChooserOptions, Decision, DecisionFor, ImageInput, Scorer, Usage,
 } from "./types.js";
 import { isCount, isLogprob, isRecord, requireText, ScoringError } from "./validation.js";
 
@@ -127,7 +127,7 @@ export function createFormattedChooser(score: Scorer, options: ChooserOptions,
     requireText(question, "question");
     const entries = snapshot(choices);
     const images = snapshotImages(request.images);
-    const keys = entries.map(([key]) => key) as ChoiceKey<C>[];
+    const keys = entries.map(([key]) => key);
     const prepared = instruction(question, entries, candidateFormat);
     const prompt = formatPrompt
       ? await formatPrompt(Object.freeze({
@@ -158,6 +158,6 @@ export function createFormattedChooser(score: Scorer, options: ChooserOptions,
     if (!isCount(boundaryTokens)) {
       throw new ScoringError("boundaryTokens must be a nonnegative safe integer.");
     }
-    return result(keys, values, boundaryTokens, validateUsage(scored.usage));
+    return result(keys, values, boundaryTokens, validateUsage(scored.usage)) as DecisionFor<C>;
   };
 }
